@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Simple Bike Game</title>
+    <style>
+        body { text-align: center; background: #222; color: #fff; font-family: sans-serif; }
+        canvas { background: #111; display: block; margin: 20px auto; border: 2px solid #555; }
+    </style>
+</head>
+<body>
+    <h1>Simple Bike Game</h1>
+    <p>Use Left/Right Arrow Keys to dodge obstacles!</p>
+    <canvas id="gameCanvas" width="400" height="600"></canvas>
+<script>
+    const canvas = document.getElementById("gameCanvas");
+    const ctx = canvas.getContext("2d");
+
+    let bikeX = 180;
+    let bikeY = 500;
+    const bikeWidth = 40;
+    const bikeHeight = 60;
+    let score = 0;
+    let isGameOver = false;
+
+    let obstacleX = Math.random() * 360;
+    let obstacleY = -50;
+    const obstacleWidth = 40;
+    const obstacleHeight = 40;
+    let obstacleSpeed = 4;
+
+    let keys = {};
+    window.addEventListener("keydown", e => keys[e.code] = true);
+    window.addEventListener("keyup", e => keys[e.code] = false);
+
+    function update() {
+        if (isGameOver) return;
+
+        if (keys["ArrowLeft"] && bikeX > 0) bikeX -= 6;
+        if (keys["ArrowRight"] && bikeX < canvas.width - bikeWidth) bikeX += 6;
+
+        obstacleY += obstacleSpeed;
+        if (obstacleY > canvas.height) {
+            obstacleY = -50;
+            obstacleX = Math.random() * (canvas.width - obstacleWidth);
+            score++;
+            obstacleSpeed += 0.2; // Increase difficulty
+        }
+
+        // Collision detection
+        if (
+            bikeX < obstacleX + obstacleWidth &&
+            bikeX + bikeWidth > obstacleX &&
+            bikeY < obstacleY + obstacleHeight &&
+            bikeY + bikeHeight > obstacleY
+        ) {
+            isGameOver = true;
+        }
+    }
+
+    function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        // Draw bike
+        ctx.fillStyle = "cyan";
+        ctx.fillRect(bikeX, bikeY, bikeWidth, bikeHeight);
+
+        // Draw obstacle
+        ctx.fillStyle = "red";
+        ctx.fillRect(obstacleX, obstacleY, obstacleWidth, obstacleHeight);
+
+        // Draw score
+        ctx.fillStyle = "white";
+        ctx.font = "20px Arial";
+        ctx.fillText("Score: " + score, 20, 30);
+
+        if (isGameOver) {
+            ctx.fillStyle = "rgba(0, 0, 0, 0.75)";
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.fillStyle = "white";
+            ctx.font = "30px Arial";
+            ctx.fillText("Game Over", 115, 280);
+            ctx.font = "16px Arial";
+            ctx.fillText("Refresh page to restart", 120, 320);
+        }
+    }
+
+    function loop() {
+        update();
+        draw();
+        requestAnimationFrame(loop);
+    }
+
+    loop();
+</script>
+</body>
+</html>
